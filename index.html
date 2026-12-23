@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF7F6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="复分解反应 · 离子的退场：从「给汽水充气 ⇄ 反向冒泡」看懂动态平衡与等效直觉，再拓展到沉淀、成水与不反应。">
+  <title>复分解反应 · 离子的退场</title>
+  <style>
+:root {
+  --bg: #FBF7F6;
+  --card: #FFFFFF;
+  --ink: #3A3A3A;
+  --muted: #8A7F80;
+  --pink: #D4537E;
+  --pink-deep: #993556;
+  --pink-soft: #FDF1F5;
+  --orange: #E67E22;
+  --blue: #2B82C9;
+  --line: #F0E4E6;
+  --radius: 16px;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  overflow-x: hidden;
+}
+.head {
+  padding: calc(14px + var(--sat)) 20px 4px;
+  text-align: center;
+  position: relative;
+}
+.back {
+  position: absolute;
+  left: 16px;
+  top: calc(16px + var(--sat));
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.85);
+  border: 1px solid var(--line);
+  transition: color .15s, border-color .15s;
+}
+.back:hover { color: var(--pink-deep); border-color: #E2B8C6; }
+.head h1 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+.head .sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 10px 14px calc(24px + var(--sab));
+}
+
+/* Primary Module Tabs */
+.main-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: #F4E9EC;
+  padding: 4px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+}
+.main-tab {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  padding: 8px 12px;
+  border-radius: 11px;
+  cursor: pointer;
+  transition: all .18s ease;
+}
+.main-tab:hover { color: var(--pink-deep); }
+.main-tab.active {
+  background: #fff;
+  color: var(--pink-deep);
+  box-shadow: 0 2px 8px rgba(153, 53, 86, 0.12);
+}
+
+.tab-view { display: none; }
+.tab-view.active { display: block; }
+
+/* Sub-mode pills */
+.sub-pills {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.pill-btn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-family: inherit;
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.pill-btn .badge {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #F5ECEF;
+  color: var(--muted);
+}
+.pill-btn:hover { border-color: #E2B8C6; color: var(--pink-deep); }
+.pill-btn.active {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 3px 10px rgba(212, 83, 126, 0.22);
+}
+.pill-btn.active .badge {
+  background: rgba(255,255,255,0.22);
+  color: #fff;
+}
+
+/* Stage */
+.stage {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px 12px;
+  box-shadow: 0 6px 24px rgba(153, 53, 86, 0.06);
+}
+
+/* Live coexistence counters inside Soda stage */
+.coexist-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed var(--line);
+  font-size: 12px;
+}
+.co-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #FAF5F6;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.co-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.co-pill b { color: var(--ink); font-weight: 700; }
+.co-eq { color: #C9B2BA; font-weight: 700; font-size: 13px; }
+
+.step-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed var(--line);
+  font-size: 12px;
+}
+.step-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: #FAF5F6;
+  border: 1px solid transparent;
+  transition: all .2s;
+}
+.step-chip.active {
+  background: var(--pink-soft);
+  border-color: #EAC2D0;
+  color: var(--pink-deep);
+  font-weight: 600;
+}
+.step-chip.done { color: #7D6E71; background: #F4EFF0; }
+.step-arrow { color: #D8C7CC; font-size: 11px; }
+
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 50vh, 410px);
+}
+.canvas-wrap.more-wrap {
+  height: clamp(290px, 46vh, 370px);
+}
+canvas.sim-cv {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  border-radius: 12px;
+}
+canvas.clickable { cursor: pointer; }
+canvas.grab { cursor: grab; }
+canvas.grabbing { cursor: grabbing; }
+
+.hint {
+  margin: 8px 4px 2px;
+  font-size: 13.5px;
+  color: var(--ink);
+  text-align: center;
+  min-height: 22px;
+  line-height: 1.5;
+}
+.hint b { color: var(--pink-deep); }
+.hint .calm-em { color: #2D6A9F; font-weight: 600; }
+
+/* Compact panel */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-top: 10px;
+  padding: 12px 14px;
+  box-shadow: 0 4px 16px rgba(153, 53, 86, 0.04);
+}
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.btn-play {
+  border: 0;
+  background: linear-gradient(135deg, var(--pink), var(--pink-deep));
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  padding: 9px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(212, 83, 126, 0.28);
+  transition: transform .12s, box-shadow .15s;
+  white-space: nowrap;
+}
+.btn-play:active { transform: scale(0.97); }
+.btn-sub {
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-family: inherit;
+  padding: 7px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.btn-sub:hover { border-color: #E2B8C6; color: var(--pink-deep); }
+.btn-sub.active {
+  background: var(--pink-deep);
+  border-color: var(--pink-deep);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Dynamic equilibrium formula bar */
+.eq-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.eq-bar b { color: var(--pink-deep); }
+
+/* Minimal 2-pill equivalence strip (Tab 2) */
+.equiv-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 11px;
+  padding-top: 11px;
+  border-top: 1px dashed var(--line);
+}
+.eq-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: #FFFCFD;
+  cursor: pointer;
+  transition: all .15s;
+}
+.eq-pill:hover { border-color: #E2B8C6; }
+.eq-pill.selected {
+  border-color: var(--pink);
+  box-shadow: 0 3px 10px rgba(212, 83, 126, 0.14);
+}
+.eq-pill.dimmed { opacity: 0.5; }
+.eq-pill.react-ppt { background: #FFF5F8; border-color: #ECC5D3; }
+.eq-pill.react-water { background: #F2F9FF; border-color: #C2DFF8; }
+.eq-left { min-width: 0; }
+.eq-pair {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.eq-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+.eq-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tag-ppt { background: var(--pink); color: #fff; }
+.tag-water { background: #2B82C9; color: #fff; }
+.tag-ok { background: #EEF2F5; color: #6B7B8A; }
+
+@media (max-width: 540px) {
+  .head { padding: calc(12px + var(--sat)) 14px 4px; }
+  .back { position: static; display: inline-block; margin-bottom: 5px; }
+  .head h1 { font-size: 19.5px; }
+  .wrap { padding: 8px 10px calc(20px + var(--sab)); }
+  .equiv-strip { grid-template-columns: 1fr; }
+  .canvas-wrap { height: clamp(300px, 48vh, 360px); }
+}
+  </style>
+</head>
+<body>
+  <header class="head">
+    <h1>复分解反应 · 离子的退场</h1>
+  </header>
+
+  <main class="wrap">
+    <div class="main-tabs" role="tablist">
+      <button type="button" class="main-tab active" data-tab="soda">🥤 给可乐充气的原理</button>
+      <button type="button" class="main-tab" data-tab="more">🧪 更多实验</button>
+    </div>
+
+    <!-- ==================== 模块一：可乐汽水瓶动态平衡 ==================== -->
+    <div class="tab-view active" id="viewSoda">
+      <div class="sub-pills">
+        <button type="button" class="pill-btn active" id="sodaModeFwd">
+          给可乐打气
+        </button>
+        <button type="button" class="pill-btn" id="sodaModeRev">
+          柠檬汁 + 小苏打
+        </button>
+      </div>
+
+      <section class="stage">
+        <div class="step-bar" id="sodaStepBar">
+          <span class="step-chip active" id="sst0">① 充入 CO₂</span>
+          <span class="step-arrow">→</span>
+          <span class="step-chip" id="sst1">② 拧紧瓶盖</span>
+          <span class="step-arrow">→</span>
+          <span class="step-chip" id="sst2">③ 打开瓶盖</span>
+        </div>
+
+        <div class="coexist-bar" aria-label="瓶内粒子实时共存数量">
+          <span class="co-pill"><span class="co-dot" style="background:#E67E22"></span>气泡 <b id="cntCO2">0</b></span>
+          <span class="co-eq">⇄</span>
+          <span class="co-pill"><span class="co-dot" style="background:#F2994A"></span>H₂CO₃ <b id="cntAcid">0</b></span>
+          <span class="co-eq">⇄</span>
+          <span class="co-pill"><span class="co-dot" style="background:#D4537E"></span>H⁺ / HCO₃⁻ <b id="cntIons">0</b></span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="cvSoda" class="sim-cv clickable" aria-label="可乐充气与柠檬汁加小苏打动画"></canvas>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="actions" style="justify-content:center;">
+          <div class="btn-group">
+            <button type="button" class="btn-play" id="btnSodaAct">① 充入 CO₂</button>
+            <button type="button" class="btn-sub" id="btnSodaReset">重来</button>
+          </div>
+        </div>
+
+        <div class="eq-bar">
+          <span><b>CO₂ + H₂O ⇄ H₂CO₃ ⇄ H⁺ + HCO₃⁻</b></span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 模块二：更多实验（沉淀 / 成水 / 反例） ==================== -->
+    <div class="tab-view" id="viewMore">
+      <div class="sub-pills" id="morePresets">
+        <button type="button" class="pill-btn active" data-id="CaCO3">
+          CaCl₂ + Na₂CO₃ <span class="badge">沉淀</span>
+        </button>
+        <button type="button" class="pill-btn" data-id="H2O">
+          HCl + NaOH <span class="badge">成水</span>
+        </button>
+        <button type="button" class="pill-btn" data-id="NONE">
+          KNO₃ + NaCl <span class="badge">不反应</span>
+        </button>
+      </div>
+
+      <section class="stage">
+        <div class="step-bar">
+          <span class="step-chip active" id="mst0">① 晶体溶解</span>
+          <span class="step-arrow">→</span>
+          <span class="step-chip" id="mst1">② 自由游动</span>
+          <span class="step-arrow">→</span>
+          <span class="step-chip" id="mst2">③ 混合退场</span>
+        </div>
+        <div class="canvas-wrap more-wrap">
+          <canvas id="cvMore" class="sim-cv" aria-label="晶体溶解与沉淀成水实验演示"></canvas>
+        </div>
+        <p class="hint" id="moreHint" aria-live="polite"></p>
+      </section>
+
+      <section class="panel">
+        <div class="actions">
+          <div class="btn-group">
+            <button type="button" class="btn-play" id="btnMoreNext">① 放入水中溶解</button>
+            <button type="button" class="btn-sub" id="btnMoreReplay">重来</button>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn-sub" id="btnMoreFocus">淡化旁观离子</button>
+          </div>
+        </div>
+        <div class="equiv-strip" id="equivStrip"></div>
+      </section>
+    </div>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== 通用工具与粒子绘制 ====================
+  const IONS = {
+    Ca2:  { label: 'Ca²⁺',  charge: +2, color: '#E06D53', stroke: '#B04A34', r: 17 },
+    CO3:  { label: 'CO₃²⁻', charge: -2, color: '#D4537E', stroke: '#993556', r: 15.5 },
+    HCO3: { label: 'HCO₃⁻', charge: -1, color: '#D4537E', stroke: '#993556', r: 16.5 },
+    H1:   { label: 'H⁺',    charge: +1, color: '#E05A47', stroke: '#B03B2B', r: 12 },
+    OH1:  { label: 'OH⁻',   charge: -1, color: '#2E9E99', stroke: '#1B706C', r: 16 },
+    Na1:  { label: 'Na⁺',   charge: +1, color: '#7AA4D6', stroke: '#5B84B6', r: 12.5 },
+    Cit:  { label: '酸根',  charge: -1, color: '#D4C38A', stroke: '#B39F62', r: 10 },
+    Cl1:  { label: 'Cl⁻',   charge: -1, color: '#6BB88F', stroke: '#4A946E', r: 12.5 },
+    K1:   { label: 'K⁺',    charge: +1, color: '#9493C8', stroke: '#6E6DA3', r: 13.5 },
+    NO3:  { label: 'NO₃⁻',  charge: -1, color: '#A8A5AE', stroke: '#7F7C86', r: 14 },
+  };
+
+  function roundRectPath(c, x, y, w, h, r) {
+    const radii = Array.isArray(r) ? r : [r, r, r, r];
+    const [tl, tr, br, bl] = radii;
+    c.beginPath();
+    c.moveTo(x + tl, y);
+    c.lineTo(x + w - tr, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + tr);
+    c.lineTo(x + w, y + h - br);
+    c.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+    c.lineTo(x + bl, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - bl);
+    c.lineTo(x, y + tl);
+    c.quadraticCurveTo(x, y, x + tl, y);
+    c.closePath();
+  }
+
+  function drawIon(ctx, x, y, r, type, alpha = 1) {
+    const meta = IONS[type];
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = meta.color;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = meta.stroke;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(-r * 0.28, -r * 0.28, r * 0.22, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.fill();
+
+    ctx.fillStyle = '#FFF';
+    const fs = r < 13 ? 8.8 : (meta.label.length >= 4 ? 9.5 : 10.5);
+    ctx.font = `700 ${fs}px -apple-system, BlinkMacSystemFont, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(meta.label, 0, 0.5);
+    ctx.restore();
+  }
+
+  function drawH2CO3(ctx, x, y, r, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#F2994A';
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = '#BD6418';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(-r * 0.28, -r * 0.28, r * 0.2, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.fill();
+
+    ctx.fillStyle = '#FFF';
+    ctx.font = `700 ${r < 17 ? 9.2 : 10}px -apple-system, BlinkMacSystemFont, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('H₂CO₃', 0, 0.5);
+    ctx.restore();
+  }
+
+  function drawCO2(ctx, x, y, r, alpha = 1, showLabel = true) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+
+    // 真实透亮汽水气泡质感（径向高光渐变）
+    const grad = ctx.createRadialGradient(-r * 0.32, -r * 0.32, r * 0.08, 0, 0, r);
+    grad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+    grad.addColorStop(0.55, 'rgba(255, 248, 238, 0.58)');
+    grad.addColorStop(1, 'rgba(230, 126, 34, 0.32)');
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.lineWidth = r > 8 ? 1.5 : 1.1;
+    ctx.strokeStyle = 'rgba(230, 126, 34, 0.85)';
+    ctx.stroke();
+
+    // 月牙反光点
+    ctx.beginPath();
+    ctx.arc(-r * 0.32, -r * 0.32, Math.max(1.5, r * 0.22), 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.fill();
+
+    if (showLabel && r >= 9.5) {
+      ctx.fillStyle = '#A84E06';
+      ctx.font = `700 ${r < 11.5 ? 8 : 9}px -apple-system, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('CO₂', 0, 0.6);
+    }
+    ctx.restore();
+  }
+
+  // ==================== 模块切换 ====================
+  let activeTab = 'soda';
+  const mainTabs = [...document.querySelectorAll('.main-tab')];
+  const viewSoda = document.getElementById('viewSoda');
+  const viewMore = document.getElementById('viewMore');
+
+  mainTabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeTab = btn.dataset.tab;
+      mainTabs.forEach(b => b.classList.toggle('active', b === btn));
+      viewSoda.classList.toggle('active', activeTab === 'soda');
+      viewMore.classList.toggle('active', activeTab === 'more');
+      resizeAll();
+    });
+  });
+
+  // ====================================================================
+  // 模块一：可乐汽水瓶自发动态平衡（正向充气 ⇄ 反向加入离子）
+  // ====================================================================
+  const cvSoda = document.getElementById('cvSoda');
+  const ctxSoda = cvSoda.getContext('2d');
+  const btnSodaAct = document.getElementById('btnSodaAct');
+  const btnSodaReset = document.getElementById('btnSodaReset');
+  const sodaModeFwd = document.getElementById('sodaModeFwd');
+  const sodaModeRev = document.getElementById('sodaModeRev');
+  const cntCO2 = document.getElementById('cntCO2');
+  const cntAcid = document.getElementById('cntAcid');
+  const cntIons = document.getElementById('cntIons');
+  const sodaStepBar = document.getElementById('sodaStepBar');
+  const sodaStepChips = [document.getElementById('sst0'), document.getElementById('sst1'), document.getElementById('sst2')];
+
+  // 自发化学动力学（真实汽水三步体验）：
+  // 正向 fwdStep:
+  //   0 = 待充气（插着充气管）
+  //   1 = ① 充入 CO2（大量气泡冲入，部分溶成 H2CO3 与 H+ / HCO3-）
+  //   2 = ② 拧紧瓶盖（抽走充气管并扣上瓶盖，高压密封——气泡全部压溶消失，像刚买到的未开封汽水！）
+  //   3 = ③ 打开瓶盖（瓶盖弹飞泄压「嘶—」，瓶壁立刻凝聚长大大量 CO2 气泡并上浮！）
+  // 反向：敞口常压瓶直接加入 H+ 与 HCO3- -> 自发合成 H2CO3 -> 瓶壁凝聚气泡上浮（与刚开盖汽水等效！）
+  const soda = {
+    mode: 'fwd',         // 'fwd' | 'rev'
+    fwdStep: 0,          // 0 | 1 | 2 | 3
+    revMixed: false,     // 反向：隔板是否已抽开
+    partition: 1,        // 反向中间隔板（1=隔开, 0=抽开）
+    partitionTarget: 1,
+    started: false,
+    width: 680,
+    height: 360,
+    capY: -40,           // 瓶盖动画位置
+    capTargetY: -40,
+    capPopping: false,
+    capPopVy: 0,
+    capPopRot: 0,
+    capAlpha: 0,
+    hissTimer: 0,        // 开盖「嘶—」泄压气雾计时
+    decompCooldown: 0,   // 碳酸分子逐个分解的间隔计时器
+    bubbles: [],         // 游离/上浮的 CO2 气泡
+    wallBubbles: [],     // 附着在瓶壁凝聚长大的 CO2 气泡
+    acids: [],           // H2CO3 分子
+    ions: [],            // H+ 与 HCO3-
+    ripples: [],
+    injectQueue: 0,
+    injectTimer: 0,
+    countTick: 0,
+  };
+
+  // 可乐瓶几何轮廓（瓶口、瓶颈、瓶肩、圆润瓶身）
+  function getBottleGeom() {
+    const cx = soda.width / 2;
+    const topY = 26;
+    const bottomY = soda.height - 14;
+    const h = bottomY - topY;
+    const bodyW = Math.min(soda.width * 0.62, 270);
+    const neckW = bodyW * 0.34;
+    const neckTop = topY + 14;
+    const neckBot = topY + h * 0.22;
+    const shoulderBot = topY + h * 0.36;
+    const waterTop = topY + h * 0.28;
+    const waistY = topY + h * 0.64;
+    return {
+      cx, topY, bottomY, h, bodyW, neckW,
+      neckTop, neckBot, shoulderBot, waterTop, waistY,
+      leftBody: cx - bodyW / 2,
+      rightBody: cx + bodyW / 2,
+      leftNeck: cx - neckW / 2,
+      rightNeck: cx + neckW / 2,
+    };
+  }
+
+  // 给定 y，返回瓶身内部左右可用 x 边界（用于粒子贴合瓶壁碰撞）
+  function getBottleBoundsAtY(y, g) {
+    if (y <= g.neckBot) {
+      return { minX: g.leftNeck + 4, maxX: g.rightNeck - 4 };
+    }
+    if (y < g.shoulderBot) {
+      const t = (y - g.neckBot) / (g.shoulderBot - g.neckBot);
+      const ease = t * t * (3 - 2 * t);
+      const halfW = (g.neckW / 2) + (g.bodyW / 2 - g.neckW / 2) * ease;
+      return { minX: g.cx - halfW + 6, maxX: g.cx + halfW - 6 };
+    }
+    // 经典可乐瓶微微收腰曲线
+    const tBody = (y - g.shoulderBot) / (g.bottomY - g.shoulderBot);
+    const waistIndent = Math.sin(tBody * Math.PI) * (g.bodyW * 0.045);
+    const halfW = g.bodyW / 2 - waistIndent;
+    return { minX: g.cx - halfW + 8, maxX: g.cx + halfW - 8 };
+  }
+
+  // 绘制可乐瓶闭合路径
+  function traceBottlePath(ctx, g) {
+    const rNeck = g.neckW / 2;
+    const rBody = g.bodyW / 2;
+    const waist = g.bodyW * 0.045;
+
+    ctx.beginPath();
+    // 从左上瓶口开始
+    ctx.moveTo(g.cx - rNeck, g.neckTop);
+    ctx.lineTo(g.cx - rNeck, g.neckBot);
+    // 左肩曲线
+    ctx.bezierCurveTo(
+      g.cx - rNeck, g.neckBot + (g.shoulderBot - g.neckBot) * 0.55,
+      g.cx - rBody, g.shoulderBot - (g.shoulderBot - g.neckBot) * 0.35,
+      g.cx - rBody, g.shoulderBot
+    );
+    // 左瓶身微微收腰到底部
+    ctx.bezierCurveTo(
+      g.cx - rBody + waist * 1.4, g.waistY,
+      g.cx - rBody, g.bottomY - 26,
+      g.cx - rBody + 18, g.bottomY
+    );
+    // 瓶底圆弧
+    ctx.lineTo(g.cx + rBody - 18, g.bottomY);
+    // 右瓶身向上
+    ctx.bezierCurveTo(
+      g.cx + rBody, g.bottomY - 26,
+      g.cx + rBody - waist * 1.4, g.waistY,
+      g.cx + rBody, g.shoulderBot
+    );
+    // 右肩曲线
+    ctx.bezierCurveTo(
+      g.cx + rBody, g.shoulderBot - (g.shoulderBot - g.neckBot) * 0.35,
+      g.cx + rNeck, g.neckBot + (g.shoulderBot - g.neckBot) * 0.55,
+      g.cx + rNeck, g.neckBot
+    );
+    ctx.lineTo(g.cx + rNeck, g.neckTop);
+  }
+
+  function resetSoda(mode) {
+    if (mode) soda.mode = mode;
+    soda.fwdStep = 0;
+    soda.revMixed = false;
+    soda.partition = 1;
+    soda.partitionTarget = 1;
+    soda.started = false;
+    soda.capY = -30;
+    soda.capTargetY = -30;
+    soda.capPopping = false;
+    soda.capPopVy = 0;
+    soda.capPopRot = 0;
+    soda.capAlpha = 0;
+    soda.hissTimer = 0;
+    soda.decompCooldown = 0;
+    soda.bubbles = [];
+    soda.wallBubbles = [];
+    soda.acids = [];
+    soda.ions = [];
+    soda.ripples = [];
+    soda.injectQueue = 0;
+    soda.injectTimer = 0;
+
+    if (soda.mode === 'rev') {
+      // 反向初始：瓶子中间有隔板，左侧柠檬汁（凸显 H+，淡化柠檬酸根），右侧小苏打（凸显 HCO3-，淡化 Na+）
+      const g = getBottleGeom();
+      const sc = soda.width < 460 ? 0.88 : 1;
+      const yMin = g.shoulderBot + 16;
+      const yMax = g.bottomY - 22;
+
+      for (let i = 0; i < 3; i++) {
+        const yL = yMin + (i + 0.5) * ((yMax - yMin) / 3);
+        const bdL = getBottleBoundsAtY(yL, g);
+        const spanL = Math.max(20, (g.cx - 8) - (bdL.minX + 12));
+        // 左侧主角：H+
+        soda.ions.push({
+          type: 'H1', side: 'L', spec: false,
+          x: bdL.minX + 14 + Math.random() * (spanL - 10),
+          y: yL + (Math.random() - 0.5) * 14,
+          vx: (Math.random() - 0.5) * 65, vy: (Math.random() - 0.5) * 65,
+          r: IONS.H1.r * sc, age: 1
+        });
+        // 左侧淡化旁观：柠檬酸根
+        soda.ions.push({
+          type: 'Cit', side: 'L', spec: true,
+          x: bdL.minX + 12 + Math.random() * (spanL - 10),
+          y: yMin + Math.random() * (yMax - yMin),
+          vx: (Math.random() - 0.5) * 45, vy: (Math.random() - 0.5) * 45,
+          r: 9.5 * sc, age: 1
+        });
+
+        const yR = yMin + (i + 0.5) * ((yMax - yMin) / 3);
+        const bdR = getBottleBoundsAtY(yR, g);
+        const spanR = Math.max(20, (bdR.maxX - 14) - (g.cx + 8));
+        // 右侧主角：HCO3-
+        soda.ions.push({
+          type: 'HCO3', side: 'R', spec: false,
+          x: g.cx + 10 + Math.random() * (spanR - 10),
+          y: yR + (Math.random() - 0.5) * 14,
+          vx: (Math.random() - 0.5) * 65, vy: (Math.random() - 0.5) * 65,
+          r: IONS.HCO3.r * sc, age: 1
+        });
+        // 右侧淡化旁观：Na+
+        soda.ions.push({
+          type: 'Na1', side: 'R', spec: true,
+          x: g.cx + 10 + Math.random() * (spanR - 10),
+          y: yMin + Math.random() * (yMax - yMin),
+          vx: (Math.random() - 0.5) * 45, vy: (Math.random() - 0.5) * 45,
+          r: 9.5 * sc, age: 1
+        });
+      }
+    }
+
+    sodaModeFwd.classList.toggle('active', soda.mode === 'fwd');
+    sodaModeRev.classList.toggle('active', soda.mode === 'rev');
+    updateSodaUI();
+    updateSodaCounts();
+  }
+
+  function triggerSodaAction() {
+    const g = getBottleGeom();
+    const sc = soda.width < 460 ? 0.88 : 1;
+
+    if (soda.mode === 'fwd') {
+      if (soda.fwdStep === 0) {
+        // ① 充入 CO2（精简气泡数量，画面舒展清晰）
+        soda.fwdStep = 1;
+        soda.started = true;
+        soda.injectQueue = 11;
+        soda.injectTimer = 0;
+      } else if (soda.fwdStep === 1) {
+        // ② 拧紧瓶盖 -> 高压密封（未开封汽水：无气泡析出！）
+        soda.fwdStep = 2;
+        soda.injectQueue = 0;
+        soda.capY = g.neckTop - 42;
+        soda.capTargetY = g.neckTop - 5;
+        soda.capPopping = false;
+        soda.capPopRot = 0;
+        soda.capAlpha = 1;
+        // 控制瓶内分子+离子总量精简在 5~6 颗左右，清晰不乱
+        if (soda.acids.length > 3) soda.acids.length = 3;
+        while (soda.acids.length < 3) {
+          const y0 = g.shoulderBot + 24 + Math.random() * Math.max(20, (g.bottomY - g.shoulderBot) - 48);
+          const bd = getBottleBoundsAtY(y0, g);
+          soda.acids.push({
+            x: bd.minX + 24 + Math.random() * Math.max(10, bd.maxX - bd.minX - 48),
+            y: y0,
+            vx: (Math.random() - 0.5) * 48,
+            vy: (Math.random() - 0.5) * 48,
+            r: 16 * sc, age: 0.5
+          });
+        }
+        // 高压下，所有游离与瓶壁气泡瞬间受压溶解消失，展现清澈无泡的未开封汽水！
+        soda.bubbles = [];
+        soda.wallBubbles = [];
+        soda.ripples.push({ x: g.cx, y: g.neckTop, r: 8, maxR: 38, alpha: 0.8, color: '#D4537E' });
+      } else if (soda.fwdStep === 2) {
+        // ③ 打开瓶盖 -> 泄压「嘶—」，瓶内碳酸分子一个一个挨个分解成 CO2 气泡！
+        soda.fwdStep = 3;
+        soda.capPopping = true;
+        soda.capPopVy = -190;
+        soda.hissTimer = 0.85;
+        soda.decompCooldown = 0.35; // 开盖后 0.35 秒第一个 H2CO3 开始分解
+      } else {
+        resetSoda('fwd');
+        return;
+      }
+    } else {
+      if (!soda.revMixed && soda.partitionTarget > 0.5) {
+        // 抽开隔板，让柠檬汁与小苏打混合！
+        soda.partitionTarget = 0;
+        soda.started = true;
+      } else {
+        resetSoda('rev');
+        return;
+      }
+    }
+    updateSodaUI();
+    updateSodaCounts();
+  }
+
+  function updateSodaUI() {
+    sodaStepBar.style.display = soda.mode === 'fwd' ? 'flex' : 'none';
+
+    if (soda.mode === 'fwd') {
+      btnSodaReset.style.display = (soda.fwdStep === 1 || soda.fwdStep === 2) ? '' : 'none';
+      const activeIdx = soda.fwdStep === 0 || soda.fwdStep === 1 ? 0 : (soda.fwdStep === 2 ? 1 : 2);
+      sodaStepChips.forEach((el, i) => {
+        el.classList.toggle('active', i === activeIdx);
+        el.classList.toggle('done', i < activeIdx);
+      });
+
+      if (soda.fwdStep === 0) btnSodaAct.textContent = '① 充入 CO₂';
+      else if (soda.fwdStep === 1) btnSodaAct.textContent = '② 拧紧瓶盖';
+      else if (soda.fwdStep === 2) btnSodaAct.textContent = '③ 打开瓶盖';
+      else btnSodaAct.textContent = '再看一次';
+    } else {
+      btnSodaReset.style.display = 'none';
+      btnSodaAct.textContent = (!soda.revMixed && soda.partitionTarget > 0.5) ? '抽开隔板' : '再看一次';
+    }
+  }
+
+  function updateSodaCounts() {
+    cntCO2.textContent = soda.bubbles.length + soda.wallBubbles.length;
+    cntAcid.textContent = soda.acids.length;
+    cntIons.textContent = soda.ions.filter(p => !p.spec).length;
+  }
+
+  function keepInsideBottle(p, g, dt, barrierActive = false, barrierBottom = 0) {
+    p.vx += (Math.random() - 0.5) * 65 * dt;
+    p.vy += (Math.random() - 0.5) * 65 * dt;
+    const sp = Math.hypot(p.vx, p.vy);
+    const maxSp = p.spec ? 55 : 92, minSp = 24;
+    if (sp > maxSp) { p.vx = (p.vx / sp) * maxSp; p.vy = (p.vy / sp) * maxSp; }
+    else if (sp < minSp && sp > 0.01) { p.vx = (p.vx / sp) * minSp; p.vy = (p.vy / sp) * minSp; }
+
+    const prevX = p.x;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+
+    if (p.y - p.r < g.waterTop + 6) { p.y = g.waterTop + 6 + p.r; p.vy = Math.abs(p.vy); }
+    if (p.y + p.r > g.bottomY - 8) { p.y = g.bottomY - 8 - p.r; p.vy = -Math.abs(p.vy); }
+    const b = getBottleBoundsAtY(p.y, g);
+    if (p.x - p.r < b.minX) { p.x = b.minX + p.r; p.vx = Math.abs(p.vx); }
+    if (p.x + p.r > b.maxX) { p.x = b.maxX - p.r; p.vx = -Math.abs(p.vx); }
+
+    // 反向模式下隔板隔离左右两侧
+    if (barrierActive && p.y - p.r < barrierBottom) {
+      const hw = 4;
+      if (prevX < g.cx && p.x + p.r > g.cx - hw) { p.x = g.cx - hw - p.r; p.vx = -Math.abs(p.vx); }
+      else if (prevX >= g.cx && p.x - p.r < g.cx + hw) { p.x = g.cx + hw + p.r; p.vx = Math.abs(p.vx); }
+    }
+  }
+
+  // 在瓶壁内侧凝聚一颗新气泡，或喂大已有瓶壁气泡（真实异相成核效果）
+  function nucleateOnWall(g, sc) {
+    // 最多同时挂壁 4 颗气泡，画面清爽
+    if (soda.wallBubbles.length >= 4) {
+      const target = soda.wallBubbles[Math.floor(Math.random() * soda.wallBubbles.length)];
+      target.r = Math.min(target.maxR, target.r + 2.4 * sc);
+      return;
+    }
+    const side = Math.random() < 0.5 ? 'L' : 'R';
+    const y = g.shoulderBot + 10 + Math.random() * Math.max(20, (g.bottomY - g.shoulderBot) - 24);
+    soda.wallBubbles.push({
+      side,
+      y,
+      r: (2.8 + Math.random() * 1.4) * sc,
+      maxR: (10.5 + Math.random() * 2.5) * sc,
+      growRate: (2.1 + Math.random() * 1.4) * sc,
+      age: 0,
+    });
+  }
+
+  function stepSoda(dt) {
+    const g = getBottleGeom();
+    const sc = soda.width < 460 ? 0.88 : 1;
+    const isSealed = (soda.mode === 'fwd' && soda.fwdStep === 2);
+    const canFizzOut = (soda.mode === 'rev' && soda.revMixed) || (soda.mode === 'fwd' && soda.fwdStep === 3);
+
+    // 反向中间隔板平滑抽开
+    const revBarrierActive = (soda.mode === 'rev' && soda.partition > 0.15);
+    const revBarrierBottom = g.waterTop + (g.bottomY - g.waterTop) * soda.partition;
+    if (soda.mode === 'rev') {
+      const diff = soda.partitionTarget - soda.partition;
+      soda.partition += diff * Math.min(1, dt * 11);
+      if (Math.abs(diff) < 0.005) soda.partition = soda.partitionTarget;
+      if (soda.partition <= 0.15 && !soda.revMixed) {
+        soda.revMixed = true;
+        soda.decompCooldown = 0.55;
+        // 抽开隔板瞬间，左右离子自然向中间交汇
+        soda.ions.forEach(p => {
+          p.vx += (p.side === 'L' ? 1 : -1) * (p.spec ? 35 : 85);
+        });
+        updateSodaUI();
+      }
+    }
+
+    // 瓶盖动画与开盖泄压气雾
+    if (soda.hissTimer > 0) soda.hissTimer = Math.max(0, soda.hissTimer - dt);
+    if (soda.capPopping) {
+      soda.capPopVy += 380 * dt;
+      soda.capY += soda.capPopVy * dt;
+      soda.capPopRot += 4.2 * dt;
+      soda.capAlpha = Math.max(0, soda.capAlpha - dt * 1.9);
+      if (soda.capAlpha <= 0) soda.capPopping = false;
+    } else if (isSealed) {
+      soda.capY += (soda.capTargetY - soda.capY) * Math.min(1, dt * 14);
+    }
+
+    // 1. 注入队列
+    if (soda.injectQueue > 0) {
+      soda.injectTimer -= dt;
+      if (soda.injectTimer <= 0) {
+        soda.injectQueue--;
+        if (soda.mode === 'fwd') {
+          soda.injectTimer = 0.065; // 快速连贯的真实汽水充气泡流！
+          const tubeY = g.waterTop + (g.bottomY - g.waterTop) * 0.58;
+          // 约 40% 是较大带 CO2 标识且有机会溶入成碳酸的气泡，其余是真实细腻汽水气泡
+          const isMajor = (soda.injectQueue % 2 === 0);
+          soda.bubbles.push({
+            x: g.cx - 8 + (Math.random() - 0.5) * 12,
+            y: tubeY,
+            vx: (Math.random() - 0.5) * 95,
+            vy: -(48 + Math.random() * 65),
+            r: (isMajor ? (10.5 + Math.random() * 2.5) : (3.5 + Math.random() * 4)) * sc,
+            age: 0,
+            canDissolve: isMajor,
+            alpha: 1,
+            wobble: Math.random() * 6,
+            showLabel: isMajor,
+          });
+        } else {
+          soda.injectTimer = 0.16;
+          const dropY = g.waterTop + 26;
+          // 1:1 倒入 H+ 与 HCO3-
+          soda.ions.push({
+            type: 'HCO3',
+            x: g.cx + (Math.random() - 0.5) * 32,
+            y: dropY,
+            vx: (Math.random() - 0.5) * 90,
+            vy: 65 + Math.random() * 45,
+            r: IONS.HCO3.r * sc, age: 0
+          });
+          soda.ions.push({
+            type: 'H1',
+            x: g.cx + (Math.random() - 0.5) * 36,
+            y: dropY - 4,
+            vx: (Math.random() - 0.5) * 105,
+            vy: 75 + Math.random() * 50,
+            r: IONS.H1.r * sc, age: 0
+          });
+        }
+      }
+    }
+
+    // 2. 更新游离/上浮的 CO2 气泡（支持先平滑靠向瓶壁凝聚，再脱离上浮）
+    for (let i = soda.bubbles.length - 1; i >= 0; i--) {
+      const b = soda.bubbles[i];
+      b.age += dt;
+      b.wobble += dt * 7;
+
+      if (b.toWall) {
+        // 刚由 H2CO3 分解出的 CO2 气泡，平滑漂向最近的玻璃瓶壁凝聚
+        const bd = getBottleBoundsAtY(b.y, g);
+        const targetX = b.toWall === 'L' ? bd.minX + b.r * 0.85 : bd.maxX - b.r * 0.85;
+        b.x += (targetX - b.x) * Math.min(1, dt * 5.2);
+        b.y -= 10 * dt;
+        if (Math.abs(targetX - b.x) < 4) {
+          // 抵达瓶壁，挂壁凝聚长大一小会儿再上浮
+          soda.wallBubbles.push({
+            side: b.toWall,
+            y: Math.max(g.shoulderBot + 8, Math.min(g.bottomY - 18, b.y)),
+            r: Math.min(b.r, 6.5 * sc),
+            maxR: (10.5 + Math.random() * 1.8) * sc,
+            growRate: 3.4 * sc,
+            age: 0,
+          });
+          soda.bubbles.splice(i, 1);
+          continue;
+        }
+        continue;
+      }
+
+      // 浮力加速上浮 + 左右轻摆
+      b.vy -= 38 * dt;
+      if (b.vy < -135) b.vy = -135;
+      b.vx *= 0.96;
+      b.x += (b.vx + Math.sin(b.wobble) * 18) * dt;
+      b.y += b.vy * dt;
+
+      // 瓶颈处自然聚拢
+      if (b.y < g.shoulderBot) {
+        b.x += (g.cx - b.x) * Math.min(1, dt * 3.5);
+      } else {
+        const bd = getBottleBoundsAtY(b.y, g);
+        if (b.x - b.r < bd.minX) b.x = bd.minX + b.r;
+        if (b.x + b.r > bd.maxX) b.x = bd.maxX - b.r;
+      }
+
+      // 正向充气时：部分水中气泡自发溶入水中变成 H2CO3 分子（最多 3 颗，避免拥挤）
+      if (b.canDissolve && b.y > g.waterTop + 24 && b.age > 0.25 && soda.acids.length < 3) {
+        if (Math.random() < 1.15 * dt) {
+          soda.acids.push({
+            x: b.x, y: b.y,
+            vx: (Math.random() - 0.5) * 55,
+            vy: (Math.random() - 0.5) * 45,
+            r: 16 * sc, age: 0
+          });
+          soda.ripples.push({ x: b.x, y: b.y, r: 7, maxR: 24, alpha: 0.7, color: '#F2994A' });
+          soda.bubbles.splice(i, 1);
+          continue;
+        }
+      }
+
+      // 冲出液面后在瓶颈处淡出
+      if (b.y < g.waterTop) b.alpha -= dt * 1.15;
+      if (b.alpha <= 0 || b.y < 6) soda.bubbles.splice(i, 1);
+    }
+
+    // 3. 更新瓶壁凝聚长大的气泡（先在瓶壁凝聚长大，长到浮力够大后脱离瓶壁上浮！）
+    for (let i = soda.wallBubbles.length - 1; i >= 0; i--) {
+      const wb = soda.wallBubbles[i];
+      wb.age += dt;
+      wb.r += wb.growRate * dt;
+      if (wb.r >= wb.maxR) {
+        const bd = getBottleBoundsAtY(wb.y, g);
+        const bx = wb.side === 'L' ? bd.minX + wb.r : bd.maxX - wb.r;
+        // 脱离瓶壁，变成自由上浮的汽水气泡！
+        soda.bubbles.push({
+          x: bx,
+          y: wb.y,
+          vx: (wb.side === 'L' ? 1 : -1) * (18 + Math.random() * 14),
+          vy: -(68 + Math.random() * 35),
+          r: wb.r,
+          age: 0,
+          canDissolve: false,
+          alpha: 1,
+          wobble: Math.random() * 6,
+          showLabel: wb.r >= 9.5,
+        });
+        soda.wallBubbles.splice(i, 1);
+      }
+    }
+
+    // 4. 更新 H2CO3 分子：
+    //    - 封盖高压时：只做 H2CO3 ⇄ H+ + HCO3- 动态平衡，绝不分解冒泡
+    //    - 开盖常压/反向时：每间隔 ~0.95 秒挑选【一个】H2CO3 分子高亮抖动 0.45 秒后原地分解成 CO2 气泡，
+    //      气泡漂向最近瓶壁凝聚长大再浮出液面——让「碳酸分解出气泡」的过程清晰可见！
+    const hco3Count = soda.ions.filter(p => p.type === 'HCO3').length;
+    const anyDecomposing = soda.acids.some(a => a.decomposing);
+
+    if (canFizzOut && !anyDecomposing && soda.acids.length > 0) {
+      soda.decompCooldown -= dt;
+      if (soda.decompCooldown <= 0) {
+        // 挑一颗已存在片刻的 H2CO3 开始逐个分解
+        const cand = soda.acids.find(a => a.age > 0.4) || soda.acids[0];
+        if (cand) {
+          cand.decomposing = true;
+          cand.decompT = 0;
+          soda.decompCooldown = 0.95;
+        }
+      }
+    }
+
+    for (let i = soda.acids.length - 1; i >= 0; i--) {
+      const a = soda.acids[i];
+      a.age += dt;
+
+      if (a.decomposing) {
+        a.decompT += dt;
+        // 分解前减速并微微抖动，方便肉眼锁定这颗正在分解的 H2CO3
+        a.vx *= 0.9;
+        a.vy *= 0.9;
+        if (a.decompT >= 0.48) {
+          const side = a.x < g.cx ? 'L' : 'R';
+          soda.bubbles.push({
+            x: a.x, y: a.y,
+            vx: 0, vy: 0,
+            r: 8.5 * sc,
+            age: 0,
+            canDissolve: false,
+            toWall: side, // 先漂向最近瓶壁凝聚，再长大上浮！
+            alpha: 1,
+            wobble: Math.random() * 6,
+            showLabel: true,
+          });
+          soda.ripples.push({ x: a.x, y: a.y, r: 9, maxR: 32, alpha: 0.85, color: '#E67E22' });
+          soda.acids.splice(i, 1);
+        }
+        continue;
+      }
+
+      keepInsideBottle(a, g, dt);
+
+      if (a.age > 0.7 && !canFizzOut) {
+        // 充气与封盖状态下：自发电离 -> H+ + HCO3- (1:1)，最多保持 2 对离子
+        const needIons = hco3Count < 2;
+        if (needIons && Math.random() < 0.65 * dt) {
+          const ang = Math.random() * Math.PI * 2;
+          soda.ions.push({ type: 'HCO3', x: a.x, y: a.y, vx: Math.cos(ang) * 58, vy: Math.sin(ang) * 58, r: IONS.HCO3.r * sc, age: 0 });
+          soda.ions.push({ type: 'H1', x: a.x - Math.cos(ang) * 14, y: a.y - Math.sin(ang) * 14, vx: -Math.cos(ang) * 72, vy: -Math.sin(ang) * 72, r: IONS.H1.r * sc, age: 0 });
+          soda.ripples.push({ x: a.x, y: a.y, r: 8, maxR: 26, alpha: 0.65, color: '#D4537E' });
+          soda.acids.splice(i, 1);
+          continue;
+        }
+      }
+    }
+
+    // 5. 更新离子：自由游动 + 1:1 碰撞自发结合回 H2CO3
+    for (let i = 0; i < soda.ions.length; i++) {
+      const p = soda.ions[i];
+      p.age += dt;
+      keepInsideBottle(p, g, dt, revBarrierActive, revBarrierBottom);
+    }
+
+    // 异性主角离子近距轻微吸引（仅在无隔板阻挡时生效）
+    if (!revBarrierActive && hco3Count >= 1) {
+      const hs = soda.ions.filter(p => p.type === 'H1' && p.age > 0.3);
+      const bs = soda.ions.filter(p => p.type === 'HCO3' && p.age > 0.3);
+      bs.forEach(b => {
+        for (let k = 0; k < hs.length; k++) {
+          const h = hs[k];
+          const dx = b.x - h.x, dy = b.y - h.y;
+          const d = Math.hypot(dx, dy);
+          if (d > 1 && d < 125) {
+            const f = (1 - d / 125) * 210 * dt;
+            h.vx += (dx / d) * f; h.vy += (dy / d) * f;
+          }
+        }
+      });
+    }
+
+    const remIon = new Set();
+    if (!revBarrierActive) {
+      for (let i = 0; i < soda.ions.length; i++) {
+        if (remIon.has(i)) continue;
+        const a = soda.ions[i];
+        if (a.type !== 'HCO3' || a.age < 0.4) continue;
+        // 封盖时保留 1 对离子共存；开盖/反向混合后允许离子继续结合成 H2CO3 补充逐个分解！
+        if (!canFizzOut && hco3Count <= 1 && soda.acids.length >= 2) continue;
+        if (canFizzOut && hco3Count <= 1 && soda.acids.length >= 1) continue;
+
+        for (let j = 0; j < soda.ions.length; j++) {
+          if (j === i || remIon.has(j)) continue;
+          const b = soda.ions[j];
+          if (b.type !== 'H1' || b.age < 0.3) continue;
+          const d = Math.hypot(b.x - a.x, b.y - a.y);
+          if (d < a.r + b.r + 5) {
+            remIon.add(i); remIon.add(j);
+            const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+            soda.acids.push({ x: mx, y: my, vx: a.vx * 0.6, vy: a.vy * 0.6, r: 16 * sc, age: 0 });
+            soda.ripples.push({ x: mx, y: my, r: 8, maxR: 26, alpha: 0.7, color: '#F2994A' });
+            break;
+          }
+        }
+      }
+    }
+    if (remIon.size > 0) {
+      soda.ions = soda.ions.filter((_, idx) => !remIon.has(idx));
+    }
+
+    // 粒子间轻微防重叠，让每颗分子与离子都清清楚楚
+    const allSolutes = [...soda.acids, ...soda.ions];
+    for (let i = 0; i < allSolutes.length; i++) {
+      for (let j = i + 1; j < allSolutes.length; j++) {
+        const a = allSolutes[i], b = allSolutes[j];
+        // 异性离子正在碰撞结合时不推开
+        if ((a.type === 'H1' && b.type === 'HCO3') || (a.type === 'HCO3' && b.type === 'H1')) continue;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d = Math.hypot(dx, dy);
+        const minGap = a.r + b.r + 12;
+        if (d > 0.01 && d < minGap) {
+          const push = (minGap - d) * 0.25;
+          const nx = dx / d, ny = dy / d;
+          a.x -= nx * push; a.y -= ny * push;
+          b.x += nx * push; b.y += ny * push;
+        }
+      }
+    }
+
+    // 6. 更新微光涟漪
+    for (let i = soda.ripples.length - 1; i >= 0; i--) {
+      const rp = soda.ripples[i];
+      rp.r += (rp.maxR - rp.r) * Math.min(1, dt * 8);
+      rp.alpha -= dt * 1.6;
+      if (rp.alpha <= 0) soda.ripples.splice(i, 1);
+    }
+
+    soda.countTick += dt;
+    if (soda.countTick > 0.15) {
+      soda.countTick = 0;
+      updateSodaCounts();
+    }
+  }
+
+  function drawSoda() {
+    const ctx = ctxSoda;
+    const w = soda.width, h = soda.height;
+    const g = getBottleGeom();
+
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. 瓶内可乐/汽水液体（裁剪在可乐瓶轮廓内）
+    ctx.save();
+    traceBottlePath(ctx, g);
+    ctx.closePath();
+    ctx.clip();
+
+    // 温暖通透的液体背景（反向隔离时左淡柠檬黄、右淡苏打水色；混合后柔和统一）
+    if (soda.mode === 'rev' && soda.partition > 0.15) {
+      ctx.fillStyle = 'rgba(255, 241, 178, 0.46)';
+      ctx.fillRect(g.leftBody - 10, g.waterTop, g.cx - (g.leftBody - 10), g.bottomY - g.waterTop + 10);
+      ctx.fillStyle = 'rgba(235, 244, 252, 0.50)';
+      ctx.fillRect(g.cx, g.waterTop, (g.rightBody + 10) - g.cx, g.bottomY - g.waterTop + 10);
+    } else {
+      const liqGrad = ctx.createLinearGradient(0, g.waterTop, 0, g.bottomY);
+      if (soda.mode === 'fwd') {
+        liqGrad.addColorStop(0, 'rgba(232, 166, 102, 0.34)');
+        liqGrad.addColorStop(0.55, 'rgba(184, 104, 52, 0.30)');
+        liqGrad.addColorStop(1, 'rgba(130, 62, 28, 0.36)');
+      } else {
+        liqGrad.addColorStop(0, 'rgba(255, 242, 198, 0.40)');
+        liqGrad.addColorStop(1, 'rgba(244, 224, 186, 0.38)');
+      }
+      ctx.fillStyle = liqGrad;
+      ctx.fillRect(g.leftBody - 10, g.waterTop, g.bodyW + 20, g.bottomY - g.waterTop + 10);
+    }
+
+    // 瓶壁凝聚长大的气泡（紧贴瓶壁内侧！）
+    soda.wallBubbles.forEach(wb => {
+      const bd = getBottleBoundsAtY(wb.y, g);
+      const bx = wb.side === 'L' ? bd.minX + wb.r * 0.75 : bd.maxX - wb.r * 0.75;
+      drawCO2(ctx, bx, wb.y, wb.r, 0.96, wb.r >= 9.5);
+    });
+
+    // 液面波浪与泡沫线
+    const t = performance.now() * 0.0028;
+    const wb = getBottleBoundsAtY(g.waterTop, g);
+    ctx.beginPath();
+    ctx.moveTo(wb.minX - 10, g.waterTop + 1);
+    for (let x = wb.minX - 10; x <= wb.maxX + 10; x += 12) {
+      ctx.lineTo(x, g.waterTop + 1 + Math.sin(x * 0.06 + t) * 1.8);
+    }
+    ctx.strokeStyle = 'rgba(255, 248, 238, 0.9)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // 正向：仅在未封盖（步骤 0 和 1）时显示伸入瓶内的 CO2 充气管
+    if (soda.mode === 'fwd' && soda.fwdStep <= 1) {
+      const tubeY = g.waterTop + (g.bottomY - g.waterTop) * 0.58;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(g.cx - 8, g.topY);
+      ctx.lineTo(g.cx - 8, tubeY);
+      ctx.strokeStyle = 'rgba(130, 142, 156, 0.8)';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(242, 246, 250, 0.9)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 瓶内微光涟漪
+    soda.ripples.forEach(rp => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, rp.alpha);
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.strokeStyle = rp.color;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // 先画极淡的旁观离子（柠檬酸根与 Na+），再画鲜明主角（H+、HCO3-、H2CO3）
+    soda.ions.filter(p => p.spec).forEach(p => drawIon(ctx, p.x, p.y, p.r, p.type, 0.26));
+    soda.bubbles.filter(b => b.y >= g.waterTop).forEach(b => drawCO2(ctx, b.x, b.y, b.r, b.alpha, b.showLabel));
+    soda.acids.forEach(a => {
+      if (a.decomposing) {
+        const jx = Math.sin(a.decompT * 55) * 2.6;
+        const jy = Math.cos(a.decompT * 48) * 1.8;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(a.x + jx, a.y + jy, a.r + 6, 0, Math.PI * 2);
+        ctx.strokeStyle = '#E67E22';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = '700 10.5px -apple-system, sans-serif';
+        ctx.fillStyle = '#C46210';
+        ctx.textAlign = 'center';
+        ctx.fillText('分解 → CO₂', a.x + jx, a.y + jy - a.r - 10);
+        ctx.restore();
+        drawH2CO3(ctx, a.x + jx, a.y + jy, a.r * (1 + a.decompT * 0.15), 1);
+      } else {
+        drawH2CO3(ctx, a.x, a.y, a.r, 1);
+      }
+    });
+    soda.ions.filter(p => !p.spec).forEach(p => drawIon(ctx, p.x, p.y, p.r, p.type, 1));
+
+    // 反向模式下：瓶内中间隔板与左右简洁标签（柠檬汁 / 小苏打）
+    if (soda.mode === 'rev' && soda.partition > 0.04) {
+      const barTop = g.waterTop - 4;
+      const barBot = g.waterTop + (g.bottomY - g.waterTop) * soda.partition;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, soda.partition * 1.3);
+      roundRectPath(ctx, g.cx - 3, barTop, 6, Math.max(8, barBot - barTop), 3);
+      ctx.fillStyle = 'rgba(212, 83, 126, 0.28)';
+      ctx.fill();
+      ctx.strokeStyle = '#D4537E';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // 左右液体极简标签
+      ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#9C7B1E';
+      ctx.fillText('柠檬汁', g.cx - g.bodyW * 0.25, g.waterTop + 18);
+      ctx.fillStyle = '#4A6E91';
+      ctx.fillText('小苏打', g.cx + g.bodyW * 0.25, g.waterTop + 18);
+      ctx.restore();
+    }
+
+    // 玻璃瓶高光反光条（增加可乐瓶立体玻璃质感）
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(g.leftBody + 18, g.shoulderBot + 6);
+    ctx.quadraticCurveTo(g.leftBody + 26, g.waistY, g.leftBody + 22, g.bottomY - 22);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore(); // 结束瓶身裁剪
+
+    // 2. 冲出液面/瓶口的 CO2 气泡（画在裁剪外，能飞出瓶口！）
+    soda.bubbles.filter(b => b.y < g.waterTop).forEach(b => drawCO2(ctx, b.x, b.y, b.r, b.alpha, b.showLabel));
+
+    // 3. 可乐瓶玻璃轮廓与瓶口环
+    ctx.save();
+    traceBottlePath(ctx, g);
+    ctx.strokeStyle = '#BBA9AF';
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // 瓶口玻璃厚唇
+    roundRectPath(ctx, g.leftNeck - 4, g.neckTop - 5, g.neckW + 8, 9, 4.5);
+    ctx.fillStyle = '#F7EFF1';
+    ctx.fill();
+    ctx.strokeStyle = '#BBA9AF';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. 正向瓶口上方：充气管 / 锯齿汽水瓶盖 / 开盖「嘶—」泄压气雾
+    if (soda.mode === 'fwd' && soda.fwdStep <= 1) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(g.cx - 8, 4);
+      ctx.lineTo(g.cx - 8, g.neckTop + 2);
+      ctx.strokeStyle = '#9EA7B3';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      const tagX = g.rightNeck + 14;
+      const tagY = g.neckTop + 2;
+      if (tagX + 78 < w) {
+        roundRectPath(ctx, tagX, tagY - 11, 78, 22, 11);
+        ctx.fillStyle = '#FFF5EB';
+        ctx.fill();
+        ctx.strokeStyle = '#E67E22';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+        ctx.fillStyle = '#C46210';
+        ctx.font = '700 11px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('CO₂ 充气管', tagX + 39, tagY + 0.5);
+      }
+      ctx.restore();
+    }
+
+    // 锯齿金属汽水瓶盖（封盖状态 + 弹飞动画）
+    if (soda.mode === 'fwd' && (soda.fwdStep === 2 || soda.capPopping) && soda.capAlpha > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = soda.capAlpha;
+      ctx.translate(g.cx, soda.capY);
+      ctx.rotate(soda.capPopRot);
+      const cw = g.neckW + 14;
+      const ch = 15;
+      roundRectPath(ctx, -cw / 2, -ch + 4, cw, ch, [6, 6, 3, 3]);
+      ctx.fillStyle = '#D4537E';
+      ctx.fill();
+      ctx.strokeStyle = '#993556';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      // 瓶盖锯齿竖纹
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 1.2;
+      for (let sx = -cw / 2 + 7; sx <= cw / 2 - 7; sx += 7) {
+        ctx.beginPath();
+        ctx.moveTo(sx, -ch + 8);
+        ctx.lineTo(sx, 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 封盖状态徽章（右侧）
+      if (soda.fwdStep === 2) {
+        const tagX = g.rightNeck + 14;
+        const tagY = g.neckTop + 2;
+        if (tagX + 96 < w) {
+          ctx.save();
+          roundRectPath(ctx, tagX, tagY - 12, 96, 24, 12);
+          ctx.fillStyle = '#FDF1F5';
+          ctx.fill();
+          ctx.strokeStyle = '#E5B4C5';
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+          ctx.fillStyle = '#993556';
+          ctx.font = '700 11px -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🔒 高压密封无泡', tagX + 48, tagY + 0.5);
+          ctx.restore();
+        }
+      }
+    }
+
+    // 开盖瞬间「嘶——」白色泄压气雾
+    if (soda.hissTimer > 0) {
+      ctx.save();
+      const prog = 1 - soda.hissTimer / 0.85;
+      ctx.globalAlpha = Math.max(0, soda.hissTimer / 0.85);
+      ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.fillStyle = '#D4537E';
+      ctx.textAlign = 'center';
+      ctx.fillText('嘶——！泄压开盖', g.cx, g.neckTop - 16 - prog * 18);
+      ctx.restore();
+    }
+
+    // 5. 瓶口上方抽隔板提示（反向未混合时）或正向未开始时的腰部提示
+    if (soda.mode === 'rev' && soda.partition > 0.35) {
+      ctx.save();
+      const pillW = 86, pillH = 22;
+      const py = Math.max(4, g.neckTop - 22);
+      roundRectPath(ctx, g.cx - pillW / 2, py, pillW, pillH, 11);
+      ctx.fillStyle = '#D4537E';
+      ctx.fill();
+      ctx.fillStyle = '#FFF';
+      ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('▲ 抽开隔板', g.cx, py + pillH / 2 + 0.5);
+      ctx.restore();
+    }
+
+    if (soda.mode === 'fwd' && !soda.started) {
+      ctx.save();
+      const labelY = g.waterTop + (g.bottomY - g.waterTop) * 0.48;
+      const bw = Math.min(g.bodyW * 0.62, 132);
+      roundRectPath(ctx, g.cx - bw / 2, labelY - 17, bw, 34, 17);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.fill();
+      ctx.strokeStyle = '#E8C5D1';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = '#993556';
+      ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('点此充入 CO₂', g.cx, labelY + 0.5);
+      ctx.restore();
+    }
+  }
+
+  btnSodaAct.addEventListener('click', triggerSodaAction);
+  btnSodaReset.addEventListener('click', () => resetSoda());
+  sodaModeFwd.addEventListener('click', () => resetSoda('fwd'));
+  sodaModeRev.addEventListener('click', () => resetSoda('rev'));
+  cvSoda.addEventListener('pointerdown', () => triggerSodaAction());
+
+  // ====================================================================
+  // 模块二：更多实验（沉淀 / 成水 / 反例 —— 晶体溶解三步法）
+  // ====================================================================
+  const MORE_SCENARIOS = {
+    CaCO3: {
+      left:  { formula: 'CaCl₂',  kind: 'crystal', units: 2, cat: 'Ca2', catN: 1, an: 'Cl1', anN: 2, tint: 'rgba(235, 245, 255, 0.42)' },
+      right: { formula: 'Na₂CO₃', kind: 'crystal', units: 2, cat: 'Na1', catN: 2, an: 'CO3', anN: 1, tint: 'rgba(255, 239, 246, 0.44)' },
+      react: {
+        cat: 'Ca2', an: 'CO3', type: 'ppt', formula: 'CaCO₃', pptColor: '#F7F3F2', pptStroke: '#C8B9BE',
+        sol: '0.0013g · 难溶', tag: '沉淀退场 ↓',
+        hintMixed: '同时有 <b>Ca²⁺</b> 和 <b>CO₃²⁻</b> ＝ 就好像放进了 <b>CaCO₃</b>，水容不下，立刻重新结晶沉底！'
+      },
+      spectatorPair: { cat: 'Na1', an: 'Cl1', formula: 'NaCl', sol: '36g · 易溶', tag: '水容得下' }
+    },
+    H2O: {
+      left:  { formula: 'HCl',  kind: 'acid',    units: 3, cat: 'H1',  catN: 1, an: 'Cl1', anN: 1, tint: 'rgba(255, 240, 244, 0.42)' },
+      right: { formula: 'NaOH', kind: 'crystal', units: 3, cat: 'Na1', catN: 1, an: 'OH1', anN: 1, tint: 'rgba(232, 249, 248, 0.44)' },
+      react: {
+        cat: 'H1', an: 'OH1', type: 'water', formula: 'H₂O', pptColor: '#8ED0F6', pptStroke: '#2B82C9',
+        sol: '几乎不电离', tag: '成水退场',
+        hintMixed: '同时有 <b>H⁺</b> 和 <b>OH⁻</b> ＝ 就好像纯水 <b>H₂O</b>，紧紧结合成水分子，自由离子直接退场！'
+      },
+      spectatorPair: { cat: 'Na1', an: 'Cl1', formula: 'NaCl', sol: '36g · 易溶', tag: '水容得下' }
+    },
+    NONE: {
+      left:  { formula: 'KNO₃', kind: 'crystal', units: 3, cat: 'K1',  catN: 1, an: 'NO3', anN: 1, tint: 'rgba(241, 241, 253, 0.44)' },
+      right: { formula: 'NaCl', kind: 'crystal', units: 3, cat: 'Na1', catN: 1, an: 'Cl1', anN: 1, tint: 'rgba(235, 248, 244, 0.44)' },
+      react: null,
+      pairsNone: [
+        { cat: 'K1', an: 'Cl1', formula: 'KCl', sol: '34g · 易溶', tag: '水容得下' },
+        { cat: 'Na1', an: 'NO3', formula: 'NaNO₃', sol: '88g · 易溶', tag: '水容得下' }
+      ],
+      hintMixed: '所有组合（<b>KCl</b>、<b>NaNO₃</b>）全都易溶，水完全容得下！撞一下就弹开——<span class="calm-em">不发生反应</span>。'
+    }
+  };
+
+  const cvMore = document.getElementById('cvMore');
+  const ctxMore = cvMore.getContext('2d');
+  const moreHintEl = document.getElementById('moreHint');
+  const btnMoreNext = document.getElementById('btnMoreNext');
+  const btnMoreReplay = document.getElementById('btnMoreReplay');
+  const btnMoreFocus = document.getElementById('btnMoreFocus');
+  const equivStrip = document.getElementById('equivStrip');
+  const morePresetBtns = [...document.querySelectorAll('#morePresets .pill-btn')];
+  const moreStepChips = [document.getElementById('mst0'), document.getElementById('mst1'), document.getElementById('mst2')];
+
+  const more = {
+    scenarioId: 'CaCO3',
+    phase: 'solid',
+    partition: 1,
+    partitionTarget: 1,
+    draggingPartition: false,
+    dragStartY: 0,
+    dragStartPart: 1,
+    fadeSpectators: false,
+    focusPair: null,
+    crystals: [],
+    ions: [],
+    precipitates: [],
+    waters: [],
+    ripples: [],
+    width: 680,
+    height: 340,
+  };
+
+  function getMoreSc() { return MORE_SCENARIOS[more.scenarioId]; }
+  function isMoreSpec(t) {
+    const sc = getMoreSc();
+    return sc.react ? (t !== sc.react.cat && t !== sc.react.an) : false;
+  }
+  function getMoreGeom() {
+    const padX = Math.max(14, more.width * 0.035);
+    const topY = 56;
+    const bottomY = more.height - 16;
+    const leftX = padX;
+    const rightX = more.width - padX;
+    const midX = (leftX + rightX) / 2;
+    const waterTop = topY + 26;
+    return { leftX, rightX, topY, bottomY, midX, waterTop, w: rightX - leftX, h: bottomY - waterTop };
+  }
+
+  function buildMoreCrystals() {
+    const sc = getMoreSc();
+    const g = getMoreGeom();
+    const scale = more.width < 460 ? 0.84 : 1;
+    more.crystals = [];
+
+    function makeBlock(cfg, side) {
+      const cx = side === 'L' ? (g.leftX + g.midX) / 2 : (g.midX + g.rightX) / 2;
+      const list = [];
+      for (let u = 0; u < cfg.units; u++) {
+        for (let c = 0; c < cfg.catN; c++) list.push(cfg.cat);
+        for (let a = 0; a < cfg.anN; a++) list.push(cfg.an);
+      }
+      const cats = list.filter(t => t === cfg.cat);
+      const ans = list.filter(t => t === cfg.an);
+      const ordered = [];
+      while (cats.length || ans.length) {
+        if (cats.length) ordered.push(cats.shift());
+        if (ans.length) ordered.push(ans.shift());
+        if (ans.length > cats.length) ordered.push(ans.shift());
+      }
+      const cols = Math.ceil(Math.sqrt(ordered.length * 1.35));
+      const rows = Math.ceil(ordered.length / cols);
+      const step = 25 * scale;
+      const nodes = ordered.map((type, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        return {
+          type,
+          ox: (col - (cols - 1) / 2) * step,
+          oy: (row - (rows - 1) / 2) * step,
+          r: IONS[type].r * scale,
+          released: false,
+          distFromEdge: Math.min(col, cols - 1 - col, row, rows - 1 - row) + Math.random() * 0.45,
+        };
+      });
+      return {
+        side, formula: cfg.formula, kind: cfg.kind,
+        x: cx, y: g.topY + 2,
+        targetY: g.waterTop + (g.bottomY - g.waterTop) * 0.44,
+        nodes, dissolveTimer: 0, done: false
+      };
+    }
+    more.crystals.push(makeBlock(sc.left, 'L'));
+    more.crystals.push(makeBlock(sc.right, 'R'));
+  }
+
+  function resetMore(id) {
+    if (id) more.scenarioId = id;
+    more.phase = 'solid';
+    more.partition = 1;
+    more.partitionTarget = 1;
+    more.focusPair = null;
+    more.ions = [];
+    more.precipitates = [];
+    more.waters = [];
+    more.ripples = [];
+    morePresetBtns.forEach(b => b.classList.toggle('active', b.dataset.id === more.scenarioId));
+    buildMoreCrystals();
+    renderMoreEquiv();
+    updateMoreUI();
+  }
+
+  function renderMoreEquiv() {
+    const sc = getMoreSc();
+    equivStrip.innerHTML = '';
+    const items = sc.react
+      ? [
+          { cat: sc.react.cat, an: sc.react.an, formula: sc.react.formula, sol: sc.react.sol, tag: sc.react.tag, kind: sc.react.type },
+          { cat: sc.spectatorPair.cat, an: sc.spectatorPair.an, formula: sc.spectatorPair.formula, sol: sc.spectatorPair.sol, tag: sc.spectatorPair.tag, kind: 'ok' }
+        ]
+      : sc.pairsNone.map(p => ({ ...p, kind: 'ok' }));
+
+    items.forEach(it => {
+      const key = `${it.cat}+${it.an}`;
+      const isSel = more.focusPair && `${more.focusPair[0]}+${more.focusPair[1]}` === key;
+      const pill = document.createElement('div');
+      pill.className = 'eq-pill';
+      if (it.kind === 'ppt') pill.classList.add('react-ppt');
+      else if (it.kind === 'water') pill.classList.add('react-water');
+      if (isSel) pill.classList.add('selected');
+      else if (more.focusPair) pill.classList.add('dimmed');
+
+      const tagCls = it.kind === 'ppt' ? 'tag-ppt' : it.kind === 'water' ? 'tag-water' : 'tag-ok';
+      pill.innerHTML = `
+        <div class="eq-left">
+          <div class="eq-pair">${IONS[it.cat].label} + ${IONS[it.an].label} ⟺ ${it.formula}</div>
+          <div class="eq-sub">${it.sol}</div>
+        </div>
+        <span class="eq-tag ${tagCls}">${it.tag}</span>
+      `;
+      pill.addEventListener('click', () => {
+        more.focusPair = isSel ? null : [it.cat, it.an];
+        renderMoreEquiv();
+      });
+      equivStrip.appendChild(pill);
+    });
+  }
+
+  function updateMoreUI() {
+    const sc = getMoreSc();
+    const idx = more.phase === 'solid' || more.phase === 'dissolving' ? 0 : (more.phase === 'dissolved' ? 1 : 2);
+    moreStepChips.forEach((el, i) => {
+      el.classList.toggle('active', i === idx);
+      el.classList.toggle('done', i < idx);
+    });
+    btnMoreReplay.style.display = (more.phase === 'dissolved' || more.phase === 'dissolving') ? '' : 'none';
+
+    if (more.phase === 'solid') {
+      btnMoreNext.textContent = '① 放入水中溶解';
+      moreHintEl.innerHTML = `点击 <b>放入水中溶解</b>，先看 <b>${sc.left.formula}</b> 与 <b>${sc.right.formula}</b> 在水里如何拆成自由离子。`;
+    } else if (more.phase === 'dissolving') {
+      btnMoreNext.textContent = '溶解中…';
+      moreHintEl.innerHTML = '晶体入水后拆成<b>自由游动的离子</b>！';
+    } else if (more.phase === 'dissolved') {
+      btnMoreNext.textContent = '② 抽开隔板 · 混合';
+      moreHintEl.innerHTML = '现在水里全是自由离子。<b>抽开隔板</b>，让它们同在一杯水里！';
+    } else {
+      btnMoreNext.textContent = '重播实验';
+      moreHintEl.innerHTML = sc.react ? sc.react.hintMixed : sc.hintMixed;
+    }
+  }
+
+  function stepMore(dt) {
+    const g = getMoreGeom();
+    const sc = getMoreSc();
+
+    if (more.phase === 'dissolving') {
+      let allDone = true;
+      more.crystals.forEach(c => {
+        if (c.done) return;
+        allDone = false;
+        if (c.y < c.targetY) {
+          c.y += (c.targetY - c.y) * Math.min(1, dt * 8.5) + 45 * dt;
+          if (c.y >= c.targetY) {
+            c.y = c.targetY;
+            more.ripples.push({ x: c.x, y: g.waterTop + 6, r: 10, maxR: 50, alpha: 0.45, color: '#7BB6DE', label: '' });
+          }
+          return;
+        }
+        c.dissolveTimer += dt;
+        let rem = 0;
+        c.nodes.forEach(n => {
+          if (n.released) return;
+          if (c.dissolveTimer >= n.distFromEdge * 0.24) {
+            n.released = true;
+            const ang = Math.atan2(n.oy + (Math.random() - 0.5) * 8, n.ox + (Math.random() - 0.5) * 8);
+            const spd = 75 + Math.random() * 45;
+            more.ions.push({ type: n.type, side: c.side, x: c.x + n.ox, y: c.y + n.oy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: n.r });
+          } else rem++;
+        });
+        if (rem === 0) c.done = true;
+      });
+      if (allDone) { more.phase = 'dissolved'; updateMoreUI(); }
+    }
+
+    if (!more.draggingPartition) {
+      const diff = more.partitionTarget - more.partition;
+      more.partition += diff * Math.min(1, dt * 12);
+      if (Math.abs(diff) < 0.005) more.partition = more.partitionTarget;
+    }
+
+    const barrierActive = more.partition > 0.15;
+    const barrierBottom = g.waterTop + (g.bottomY - g.waterTop) * more.partition;
+
+    if (!barrierActive && more.phase === 'dissolved') {
+      more.phase = 'mixed';
+      more.ions.forEach(p => {
+        p.vx += (p.side === 'L' ? 1 : -1) * (120 + Math.random() * 75);
+        p.vy += (Math.random() - 0.5) * 55;
+      });
+      updateMoreUI();
+    }
+
+    const ions = more.ions;
+    if (more.phase === 'mixed' && sc.react) {
+      const { cat, an } = sc.react;
+      const cats = ions.filter(p => p.type === cat);
+      const ans = ions.filter(p => p.type === an);
+      cats.forEach(c => {
+        let best = null, bestD = Infinity;
+        for (let j = 0; j < ans.length; j++) {
+          const d = Math.hypot(ans[j].x - c.x, ans[j].y - c.y);
+          if (d < bestD) { bestD = d; best = ans[j]; }
+        }
+        if (best && bestD > 1) {
+          const nx = (best.x - c.x) / bestD, ny = (best.y - c.y) / bestD;
+          const accel = (bestD < 140 ? 480 : 260) * dt;
+          c.vx += nx * accel; c.vy += ny * accel;
+          best.vx -= nx * accel * 0.7; best.vy -= ny * accel * 0.7;
+        }
+      });
+    }
+
+    for (let i = 0; i < ions.length; i++) {
+      const p = ions[i];
+      p.vx += (Math.random() - 0.5) * 60 * dt;
+      p.vy += (Math.random() - 0.5) * 60 * dt;
+      const maxSp = (more.phase === 'mixed' && !isMoreSpec(p.type) && sc.react) ? 210 : 95;
+      const sp = Math.hypot(p.vx, p.vy);
+      if (sp > maxSp) { p.vx = (p.vx / sp) * maxSp; p.vy = (p.vy / sp) * maxSp; }
+      else if (sp < 32 && sp > 0.01) { p.vx = (p.vx / sp) * 32; p.vy = (p.vy / sp) * 32; }
+
+      const prevX = p.x;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.x - p.r < g.leftX + 4) { p.x = g.leftX + 4 + p.r; p.vx = Math.abs(p.vx); }
+      if (p.x + p.r > g.rightX - 4) { p.x = g.rightX - 4 - p.r; p.vx = -Math.abs(p.vx); }
+      if (p.y - p.r < g.waterTop + 5) { p.y = g.waterTop + 5 + p.r; p.vy = Math.abs(p.vy); }
+      if (p.y + p.r > g.bottomY - 5) { p.y = g.bottomY - 5 - p.r; p.vy = -Math.abs(p.vy); }
+
+      if (barrierActive && p.y - p.r < barrierBottom) {
+        if (prevX < g.midX && p.x + p.r > g.midX - 4) { p.x = g.midX - 4 - p.r; p.vx = -Math.abs(p.vx); }
+        else if (prevX >= g.midX && p.x - p.r < g.midX + 4) { p.x = g.midX + 4 + p.r; p.vx = Math.abs(p.vx); }
+      }
+    }
+
+    const toRemove = new Set();
+    for (let i = 0; i < ions.length; i++) {
+      if (toRemove.has(i)) continue;
+      const a = ions[i];
+      for (let j = i + 1; j < ions.length; j++) {
+        if (toRemove.has(j)) continue;
+        const b = ions[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = a.r + b.r;
+        if (dist < minDist + 2 && dist > 0.001) {
+          let reacted = false;
+          if (more.phase === 'mixed' && sc.react) {
+            const { cat, an, type, formula, pptColor, pptStroke } = sc.react;
+            if ((a.type === cat && b.type === an) || (a.type === an && b.type === cat)) {
+              reacted = true;
+              toRemove.add(i); toRemove.add(j);
+              const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+              if (type === 'ppt') {
+                more.ripples.push({ x: mx, y: my, r: 10, maxR: 38, alpha: 0.9, color: '#D4537E', label: formula + '↓' });
+                more.precipitates.push({ x: mx, y: my, vx: (Math.random() - 0.5) * 20, vy: 45, r: more.width < 460 ? 13 : 15, rot: (Math.random() - 0.5) * 0.4, settled: false, color: pptColor, stroke: pptStroke, formula, cat, an });
+              } else {
+                more.ripples.push({ x: mx, y: my, r: 10, maxR: 34, alpha: 0.9, color: '#2B82C9', label: 'H₂O' });
+                more.waters.push({ x: mx, y: my, vx: (Math.random() - 0.5) * 18, vy: (Math.random() - 0.5) * 18, alpha: 1, age: 0 });
+              }
+            }
+          }
+          if (!reacted && dist < minDist) {
+            const nx = dx / dist, ny = dy / dist, ov = (minDist - dist) / 2;
+            a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+            const vn = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+            if (vn > 0) { a.vx -= vn * nx; a.vy -= vn * ny; b.vx += vn * nx; b.vy += vn * ny; }
+          }
+        }
+      }
+    }
+    if (toRemove.size > 0) more.ions = ions.filter((_, idx) => !toRemove.has(idx));
+
+    for (let i = 0; i < more.precipitates.length; i++) {
+      const p = more.precipitates[i];
+      if (!p.settled) {
+        p.vy += 260 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96;
+        if (p.x - p.r < g.leftX + 6) { p.x = g.leftX + 6 + p.r; p.vx = Math.abs(p.vx) * 0.3; }
+        if (p.x + p.r > g.rightX - 6) { p.x = g.rightX - 6 - p.r; p.vx = -Math.abs(p.vx) * 0.3; }
+        let floorY = g.bottomY - p.r - 4;
+        for (let j = 0; j < more.precipitates.length; j++) {
+          if (i === j || !more.precipitates[j].settled) continue;
+          const o = more.precipitates[j];
+          const dx = p.x - o.x, minD = (p.r + o.r) * 0.92;
+          if (Math.abs(dx) < minD) {
+            const topOfO = o.y - Math.sqrt(Math.max(0, minD * minD - dx * dx));
+            if (topOfO < floorY) floorY = topOfO;
+          }
+        }
+        if (p.y >= floorY) { p.y = floorY; p.vy = 0; p.vx = 0; p.settled = true; }
+      }
+    }
+    for (let i = more.waters.length - 1; i >= 0; i--) {
+      const wt = more.waters[i];
+      wt.age += dt; wt.x += wt.vx * dt; wt.y += wt.vy * dt;
+      if (wt.age > 1.2) wt.alpha -= dt * 0.65;
+      if (wt.alpha <= 0) more.waters.splice(i, 1);
+    }
+    for (let i = more.ripples.length - 1; i >= 0; i--) {
+      const rp = more.ripples[i];
+      rp.r += (rp.maxR - rp.r) * Math.min(1, dt * 7.5);
+      rp.alpha -= dt * 1.3;
+      if (rp.alpha <= 0) more.ripples.splice(i, 1);
+    }
+  }
+
+  function drawMore() {
+    const ctx = ctxMore;
+    const w = more.width, h = more.height, g = getMoreGeom(), sc = getMoreSc();
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.save();
+    roundRectPath(ctx, g.leftX, g.waterTop, g.w, g.bottomY - g.waterTop, [0, 0, 14, 14]);
+    ctx.clip();
+    if (more.partition > 0.15) {
+      ctx.fillStyle = sc.left.tint; ctx.fillRect(g.leftX, g.waterTop, g.midX - g.leftX, g.bottomY - g.waterTop);
+      ctx.fillStyle = sc.right.tint; ctx.fillRect(g.midX, g.waterTop, g.rightX - g.midX, g.bottomY - g.waterTop);
+    } else {
+      ctx.fillStyle = 'rgba(241, 248, 253, 0.52)'; ctx.fillRect(g.leftX, g.waterTop, g.w, g.bottomY - g.waterTop);
+    }
+
+    const t = performance.now() * 0.0022;
+    ctx.beginPath();
+    ctx.moveTo(g.leftX, g.waterTop + 2);
+    for (let x = g.leftX; x <= g.rightX; x += 20) ctx.lineTo(x, g.waterTop + 2 + Math.sin(x * 0.03 + t) * 1.6);
+    ctx.strokeStyle = 'rgba(130, 182, 222, 0.45)'; ctx.lineWidth = 2; ctx.stroke();
+
+    more.precipitates.forEach(p => {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      roundRectPath(ctx, -p.r, -p.r * 0.88, p.r * 2, p.r * 1.76, 6);
+      ctx.fillStyle = p.color; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = p.stroke; ctx.stroke();
+      ctx.beginPath(); ctx.arc(-4.5, 0, 3.2, 0, Math.PI * 2); ctx.fillStyle = IONS[p.cat].color; ctx.fill();
+      ctx.beginPath(); ctx.arc(4.5, 0, 3.2, 0, Math.PI * 2); ctx.fillStyle = IONS[p.an].color; ctx.fill();
+      ctx.restore();
+    });
+
+    if (more.precipitates.length >= 2) {
+      const first = more.precipitates[0];
+      ctx.save();
+      ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      const label = `${first.formula} 沉淀结晶`;
+      const tw = ctx.measureText(label).width;
+      const bx = g.midX - tw / 2 - 9, by = g.bottomY - 26;
+      roundRectPath(ctx, bx, by, tw + 18, 20, 10);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)'; ctx.fill();
+      ctx.strokeStyle = '#E8C5D1'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = '#993556'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, g.midX, by + 10.5);
+      ctx.restore();
+    }
+
+    more.waters.forEach(wt => {
+      ctx.save(); ctx.globalAlpha = Math.max(0, wt.alpha); ctx.translate(wt.x, wt.y);
+      ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(138, 204, 245, 0.55)'; ctx.fill();
+      ctx.strokeStyle = '#2B82C9'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#1D5E96'; ctx.font = '700 10px -apple-system, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('H₂O', 0, 0.5);
+      ctx.restore();
+    });
+
+    const sortedIons = [...more.ions].sort((a, b) => (isMoreSpec(a.type) ? 0 : 1) - (isMoreSpec(b.type) ? 0 : 1));
+    sortedIons.forEach(p => {
+      const spec = isMoreSpec(p.type);
+      let alpha = spec ? 0.55 : 1.0;
+      if (more.focusPair) alpha = more.focusPair.includes(p.type) ? 1.0 : 0.14;
+      else if (more.fadeSpectators && spec) alpha = 0.14;
+      drawIon(ctx, p.x, p.y, p.r, p.type, alpha);
+    });
+
+    more.ripples.forEach(rp => {
+      ctx.save(); ctx.globalAlpha = Math.max(0, rp.alpha);
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.strokeStyle = rp.color; ctx.lineWidth = 2; ctx.stroke();
+      if (rp.label) {
+        ctx.font = '700 11.5px -apple-system, sans-serif'; ctx.fillStyle = rp.color;
+        ctx.textAlign = 'center'; ctx.fillText(rp.label, rp.x, rp.y - rp.r * 0.55 - 4);
+      }
+      ctx.restore();
+    });
+    ctx.restore();
+
+    more.crystals.forEach(c => {
+      if (c.done) return;
+      const un = c.nodes.filter(n => !n.released);
+      if (!un.length) return;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      un.forEach(n => {
+        minX = Math.min(minX, c.x + n.ox - n.r); maxX = Math.max(maxX, c.x + n.ox + n.r);
+        minY = Math.min(minY, c.y + n.oy - n.r); maxY = Math.max(maxY, c.y + n.oy + n.r);
+      });
+      ctx.save();
+      roundRectPath(ctx, minX - 5, minY - 5, (maxX - minX) + 10, (maxY - minY) + 10, 10);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)'; ctx.fill();
+      ctx.setLineDash([4, 3]); ctx.strokeStyle = '#C9B5BC'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.restore();
+      un.forEach(n => drawIon(ctx, c.x + n.ox, c.y + n.oy, n.r * 0.88, n.type, 0.96));
+      if (more.phase === 'solid') {
+        ctx.save();
+        const tag = c.kind === 'acid' ? `${c.formula} 溶质` : `${c.formula} 晶体`;
+        ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        const tw = ctx.measureText(tag).width;
+        const bx = c.x - tw / 2 - 8, by = maxY + 10;
+        roundRectPath(ctx, bx, by, tw + 16, 20, 10);
+        ctx.fillStyle = '#FFF'; ctx.fill(); ctx.strokeStyle = '#E6D4DA'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#5A4F52'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(tag, c.x, by + 10.5);
+        ctx.restore();
+      }
+    });
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(g.leftX, g.topY + 12);
+    ctx.lineTo(g.leftX, g.bottomY - 14);
+    ctx.quadraticCurveTo(g.leftX, g.bottomY, g.leftX + 14, g.bottomY);
+    ctx.lineTo(g.rightX - 14, g.bottomY);
+    ctx.quadraticCurveTo(g.rightX, g.bottomY, g.rightX, g.bottomY - 14);
+    ctx.lineTo(g.rightX, g.topY + 12);
+    ctx.strokeStyle = '#C9BAC0'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.restore();
+
+    if (more.phase !== 'solid') {
+      ctx.save();
+      ctx.font = '600 12.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (more.partition > 0.25) {
+        ctx.fillStyle = '#6A5E61';
+        ctx.fillText(`${sc.left.formula} 水溶液`, (g.leftX + g.midX) / 2, g.topY + 14);
+        ctx.fillText(`${sc.right.formula} 水溶液`, (g.midX + g.rightX) / 2, g.topY + 14);
+      } else {
+        ctx.fillStyle = '#993556';
+        ctx.fillText(`混合溶液：${sc.left.formula} + ${sc.right.formula}`, g.midX, g.topY + 14);
+      }
+      ctx.restore();
+    }
+
+    if (more.partition > 0.02) {
+      const barTop = g.topY + 6 + (1 - more.partition) * -16;
+      const barBot = g.waterTop + (g.bottomY - g.waterTop) * more.partition;
+      ctx.save(); ctx.globalAlpha = Math.min(1, more.partition * 1.4);
+      roundRectPath(ctx, g.midX - 3.5, barTop + 14, 7, Math.max(8, barBot - barTop - 14), 3.5);
+      ctx.fillStyle = more.phase === 'dissolved' ? 'rgba(212, 83, 126, 0.26)' : 'rgba(180, 165, 170, 0.24)';
+      ctx.fill();
+      ctx.strokeStyle = more.phase === 'dissolved' ? '#D4537E' : '#BFB0B5'; ctx.lineWidth = 1.5; ctx.stroke();
+      if (more.phase === 'dissolved' || more.draggingPartition) {
+        const pillW = 84, pillH = 23, py = Math.max(6, barTop - 8);
+        roundRectPath(ctx, g.midX - pillW / 2, py, pillW, pillH, 12);
+        ctx.fillStyle = more.draggingPartition ? '#993556' : '#D4537E'; ctx.fill();
+        ctx.fillStyle = '#FFF'; ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('▲ 抽开隔板', g.midX, py + pillH / 2 + 0.5);
+      }
+      ctx.restore();
+    }
+  }
+
+  btnMoreNext.addEventListener('click', () => {
+    if (more.phase === 'solid') { more.phase = 'dissolving'; updateMoreUI(); }
+    else if (more.phase === 'dissolved') { more.partitionTarget = 0; updateMoreUI(); }
+    else if (more.phase === 'mixed') resetMore();
+  });
+  btnMoreReplay.addEventListener('click', () => resetMore());
+  btnMoreFocus.addEventListener('click', () => {
+    more.fadeSpectators = !more.fadeSpectators;
+    btnMoreFocus.classList.toggle('active', more.fadeSpectators);
+    btnMoreFocus.textContent = more.fadeSpectators ? '显示全部离子' : '淡化旁观离子';
+  });
+  morePresetBtns.forEach(b => b.addEventListener('click', () => resetMore(b.dataset.id)));
+
+  let mDownTime = 0, mMoved = false;
+  function getMorePos(e) { const r = cvMore.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function isOnMorePart(pos) {
+    if (more.phase !== 'dissolved' || more.partition <= 0.05) return false;
+    const g = getMoreGeom();
+    return Math.abs(pos.x - g.midX) < 48 && pos.y < g.bottomY;
+  }
+  cvMore.addEventListener('pointerdown', (e) => {
+    const pos = getMorePos(e);
+    if (more.phase === 'solid') { more.phase = 'dissolving'; updateMoreUI(); return; }
+    if (isOnMorePart(pos)) {
+      more.draggingPartition = true; more.dragStartY = pos.y; more.dragStartPart = more.partition;
+      mDownTime = performance.now(); mMoved = false;
+      cvMore.classList.add('grabbing'); cvMore.setPointerCapture(e.pointerId);
+    }
+  });
+  cvMore.addEventListener('pointermove', (e) => {
+    const pos = getMorePos(e);
+    if (more.draggingPartition) {
+      const g = getMoreGeom();
+      const dy = pos.y - more.dragStartY;
+      if (Math.abs(dy) > 6) mMoved = true;
+      more.partition = Math.max(0, Math.min(1, more.dragStartPart + dy / Math.max(90, (g.bottomY - g.waterTop) * 0.65)));
+      more.partitionTarget = more.partition;
+    } else {
+      cvMore.classList.toggle('clickable', more.phase === 'solid');
+      cvMore.classList.toggle('grab', isOnMorePart(pos));
+    }
+  });
+  function endMoreDrag(e) {
+    if (!more.draggingPartition) return;
+    more.draggingPartition = false; cvMore.classList.remove('grabbing');
+    try { cvMore.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (!mMoved && performance.now() - mDownTime < 300) more.partitionTarget = 0;
+    else more.partitionTarget = more.partition < 0.65 ? 0 : 1;
+  }
+  cvMore.addEventListener('pointerup', endMoreDrag);
+  cvMore.addEventListener('pointercancel', endMoreDrag);
+
+  // ==================== HiDPI 与主循环 ====================
+  function resizeCanvas(cv, ctx, obj) {
+    const rect = cv.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    obj.width = rect.width;
+    obj.height = rect.height;
+    cv.width = Math.round(rect.width * dpr);
+    cv.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function resizeAll() {
+    resizeCanvas(cvSoda, ctxSoda, soda);
+    resizeCanvas(cvMore, ctxMore, more);
+    if (more.phase === 'solid') buildMoreCrystals();
+  }
+
+  window.addEventListener('resize', resizeAll);
+
+  let lastTime = 0;
+  function tick(now) {
+    if (!lastTime) lastTime = now;
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if (activeTab === 'soda') {
+      stepSoda(dt);
+      drawSoda();
+    } else {
+      stepMore(dt);
+      drawMore();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  resizeAll();
+  resetSoda('fwd');
+  resetMore('CaCO3');
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
